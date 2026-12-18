@@ -63,7 +63,7 @@ theorem makeMesh (P : Law I) (a : I → ℝ) (ha : ∀ i, 0 ≤ a i ∧ a i ≤ 
   obtain ⟨b,hb,hsep,hnet⟩ := net d a (6*H)
   let f := fun j => strip (a j-7*H) r (14*H)
   let s := strip 0 h 1 ∪ b.biUnion f
-  refine ⟨s,?_,?_,ha,?_,?_⟩
+  refine ⟨s,?_,?_,?_,ha,?_,?_⟩
   · intro v hv
     rcases mem_union.mp hv with h1|h2
     · exact stripUnit _ _ _ _ h1
@@ -83,6 +83,9 @@ theorem makeMesh (P : Law I) (a : I → ℝ) (ha : ∀ i, 0 ≤ a i ∧ a i ≤ 
       _ ≤ _ := (le_div_iff₀ hl).mpr (by
         have h0 : 0 < H := lt_of_lt_of_le hh hH
         linarith [mul_le_mul_of_nonneg_right hd (show 0 ≤ 14*H/r+2 by positivity)])
+  · have h0 : (0:ℝ) ∈ strip 0 h 1 := by
+      exact mem_image.mpr ⟨0,by simp,by simp⟩
+    exact ⟨⟨0,mem_union_left _ h0⟩,rfl⟩
   · intro z hz
     obtain ⟨v,hv,he⟩ := stripCover 0 h 1 z hh hz hz.1 (by linarith [hz.2])
     exact ⟨⟨v,mem_union_left _ hv⟩,he⟩

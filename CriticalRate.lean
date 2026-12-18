@@ -13,7 +13,7 @@ theorem budgetOfScale (N t n : ℕ) (E U Z : ℝ)
     (hsmall : N*U ≤ E)
     (hp : 192*Z^3 ≤ E^2)
     (hs : 64*t*U ≤ (N:ℝ))
-    (hpack : 16*Z^2*U ≤ ((N/2).choose t : ℝ))
+    (hpack : 16*Z^2*U ≤ ((N/2).choose t : ℝ) ∨ ¬ largeCode N (U/E) (1/(16*E)) (Z*U/E))
     (size : 1000000*E^3 ≤ n*U) :
     Budget N (2^N) t n (U/E) (Z/E) (1/(16*E)) (Z*U/E) (1/(32*E)) (1/E) := by
   have u : 0 < U := by linarith
@@ -32,10 +32,12 @@ theorem budgetOfScale (N t n : ℕ) (E U Z : ℝ)
   · field_simp; rw [div_le_iff₀ (by positivity)]; linarith
   · field_simp; rw [div_le_div_iff₀ (by positivity) (by positivity)]; nlinarith [sq_pos_of_pos e]
   · field_simp; rw [div_le_div_iff₀ (by positivity) (by positivity)]; linarith [mul_le_mul_of_nonneg_right hs e.le]
-  · field_simp
+  · apply hpack.imp_left
+    intro pack
+    field_simp
     rw [div_le_div_iff₀ (by positivity) (by positivity)]
     linarith [congrArg (fun x : ℝ => x*(Z*U)*E) hd,
-      mul_le_mul_of_nonneg_left hpack (sq_nonneg E)]
+      mul_le_mul_of_nonneg_left pack (sq_nonneg E)]
   · push_cast
     have h1 : (2:ℝ)^N * (2/(n*(Z/E))) ≤ 1/(192*E) := by
       field_simp
@@ -92,7 +94,8 @@ theorem criticalBudget (N n : ℕ) (hn : 1000 ≤ N)
     linarith [mul_le_mul_of_nonneg_right hh (show 0 ≤ (N:ℝ)^3 by positivity),
       show 0 ≤ (N:ℝ)^3 by positivity]
   · norm_num; linarith
-  · linarith [chooseFour N hn,mul_le_mul_of_nonneg_right hh (show 0 ≤ (N:ℝ)^3 by positivity),
+  · left
+    linarith [chooseFour N hn,mul_le_mul_of_nonneg_right hh (show 0 ≤ (N:ℝ)^3 by positivity),
       show 0 ≤ (N:ℝ)^3 by positivity]
   linarith
 
@@ -170,4 +173,16 @@ theorem windowPopulation [Nonempty G] (N t n : ℕ) (E U Z : ℝ)
     (hpack : 16*Z^2*U ≤ ((N/2).choose t : ℝ))
     (size : 1000000*E^3 ≤ n*U) :
     populationRate Ω G (1/E) n :=
-  populationOfBudget ng (budgetOfScale N t n E U Z hn ht hu hz he hd hsmall hp hs hpack size)
+  populationOfBudget ng (budgetOfScale N t n E U Z hn ht hu hz he hd hsmall hp hs (Or.inl hpack) size)
+
+/-- If the sample bound fails, a large reciprocal comparison code exists. -/
+theorem necessaryCode [Nonempty G] (N n : ℕ) (E U : ℝ)
+    (ng : Fintype.card G = N) (hn : 0 < N)
+    (hu : 1 ≤ U) (he : 1 ≤ E) (hd : (2:ℝ)^N = E)
+    (hsmall : N*U ≤ E) (hp : 192*U^3 ≤ E^2)
+    (size : 1000000*E^3 ≤ n*U)
+    (hard : ¬ populationRate Ω G (1/E) n) :
+    largeCode N (U/E) (1/(16*E)) (U*U/E) := by
+  by_contra no
+  exact hard (populationOfBudget ng (budgetOfScale N 0 n E U U hn (Nat.zero_le _)
+    hu le_rfl he (by rw [hd]) hsmall hp (by simp) (Or.inr no) size))

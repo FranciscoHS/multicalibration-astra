@@ -3,7 +3,8 @@ defaultTargets = [
   "Calibration", "Multicalibration", "Cells", "Population", "Equivalence",
   "Lower", "Common", "Large", "Fixed", "Menus", "Staircase", "Digits",
   "Concatenate", "Rates", "Threshold", "Waves", "Clipped", "Reciprocal",
-  "Sharp", "Transition", "Critical", "CriticalGrid", "CriticalPilot", "CriticalGame", "CriticalBound", "CriticalRate"
+  "Sharp", "Transition", "Critical", "CriticalGrid", "CriticalPilot", "CriticalGame", "CriticalBound", "CriticalRate",
+  "CriticalCode", "CriticalLower", "CriticalParity", "CriticalWindow", "CriticalTransfer", "CriticalPairs", "CriticalLocal"
 ]
 
 [[require]]
@@ -88,3 +89,24 @@ name = "CriticalBound"
 
 [[lean_lib]]
 name = "CriticalRate"
+
+[[lean_lib]]
+name = "CriticalCode"
+
+[[lean_lib]]
+name = "CriticalLower"
+
+[[lean_lib]]
+name = "CriticalParity"
+
+[[lean_lib]]
+name = "CriticalWindow"
+
+[[lean_lib]]
+name = "CriticalTransfer"
+
+[[lean_lib]]
+name = "CriticalPairs"
+
+[[lean_lib]]
+name = "CriticalLocal"

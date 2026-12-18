@@ -244,6 +244,7 @@ lemma coverMass (P : Law I) (a : I → ℝ) (s b : Finset I) (r L : ℝ)
     _ = _ := by simp
 
 structure Mesh (P : Law I) (a : I → ℝ) (v : V → ℝ) (h H r L : ℝ) : Prop where
+  zero : ∃ k, v k = 0
   unit : ∀ i, 0 ≤ a i ∧ a i ≤ 1
   coarse : ∀ z ∈ Set.Icc (0:ℝ) 1, ∃ k, z ≤ v k ∧ v k ≤ z+h
   fine : ∀ i, L < mass P (ball a (3*H) i) →
@@ -326,11 +327,13 @@ theorem robust (P : Law I) (a : I → ℝ) (v : V → ℝ) (h H r L : ℝ)
     (hl : 0 ≤ L) (q : G → ℝ) (hq : ∀ g, 0 ≤ q g) (ht : ∑ g, q g = 1)
     (N t : ℕ) (hn : Fintype.card G = N) (hp : 0 < N)
     (scale : 4*(t:ℝ)/N * h ≤ r)
-    (limit : h * (2:ℝ)^N * L ≤ r * ((N/2).choose t : ℝ))
     (htn : t ≤ N/2)
     (x : I → G → Bool) (F : V → (G → Bool) → ℝ)
     (lip : ∀ k y z, F k y - F k z ≤ dist q y z)
-    (hs : ∀ k y, |F k y| ≤ 1) :
+    (hs : ∀ k y, |F k y| ≤ 1)
+    (limit : h * (2:ℝ)^N * L ≤ r * ((N/2).choose t : ℝ) ∨
+      ∀ (s : Finset I) (z : I → ℝ), (∀ i ∈ s, z i ∈ uncertain (a i) H) →
+      (∀ i ∈ s, ∀ k, r < (v k-z i)*F k (x i)) → mass P s * h ≤ r) :
     ∃ p : I → Law V, ∃ b : I → ℝ, avg P b ≤ 2*r ∧
       (∀ i, 0 ≤ b i ∧ b i ≤ h) ∧ ∀ i, ∀ z ∈ uncertain (a i) H,
         avg (p i) (fun k => (v k-z)*F k (x i)) ≤ b i := by
@@ -345,6 +348,8 @@ theorem robust (P : Law I) (a : I → ℝ) (v : V → ℝ) (h H r L : ℝ)
   have hm := hardBound P a v h H r L mesh hh hH hr hl q hq ht N t hn hp scale x F lip hs
     s z (fun i hi => (hz i hi).1) (fun i hi => (hz i hi).2)
   have hc : mass P s * h ≤ r := by
+    rcases limit with limit|alt
+    case inr => exact alt s z (fun i hi => (hz i hi).1) (fun i hi => (hz i hi).2)
     apply le_of_mul_le_mul_right _ (show (0:ℝ) < (N/2).choose t by
       exact_mod_cast Nat.choose_pos htn)
     linarith [mul_le_mul_of_nonneg_left hm hh]

@@ -1,3 +1,9 @@
+import CriticalLocal
+import CriticalPairs
+import CriticalTransfer
+import CriticalWindow
+import CriticalLower
+import CriticalParity
 import CriticalRate
 import Transition
 import Calibration
@@ -36,3 +42,15 @@ import Rates
 #print axioms MC.Critical.twoStage
 #print axioms MC.Critical.criticalPopulation
 #print axioms MC.Critical.windowPopulation
+#print axioms MC.Critical.extract
+#print axioms MC.Critical.necessaryCode
+#print axioms MC.Critical.codeLower
+#print axioms MC.Parity.spectralBarrier
+#print axioms MC.Parity.parityBarrier
+#print axioms MC.Critical.windowChoice
+#print axioms MC.Critical.transferCode
+#print axioms MC.Critical.criticalDichotomy
+#print axioms MC.Parity.pairBarrier
+#print axioms MC.Parity.randomPruning
+#print axioms MC.Parity.randomRedundancy
+#print axioms MC.Parity.localityBarrier

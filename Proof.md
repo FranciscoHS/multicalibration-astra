@@ -1,5 +1,7 @@
 # How many groups make multicalibration statistically hard?
 
+The [critical-budget learner](Critical.md) sharpens the upper bound at logarithmic group counts. [Comparison codes](Comparison.md) explains the remaining geometric question.
+
 Research note • 18 December 2026 • Partial solution
 
 This note uses Definitions 2, 5 and 6 of Collina, Lu, Noarov and Roth, [The Sample Complexity of Multicalibration](https://arxiv.org/abs/2604.21923) (CLNR), and addresses the last question in §5. Priority has not been established. In particular, the upper bound uses standard finite-expert techniques. The lower bound builds on CLNR's staircase construction.

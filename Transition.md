@@ -1,5 +1,7 @@
 # The logarithmic transition in batch multicalibration
 
+The [critical-budget learner](Critical.md) sharpens the upper bound at logarithmic group counts. [Comparison codes](Comparison.md) explains the remaining geometric question.
+
 Let $L=\log_2(1/\varepsilon)$ and let $M$ be the number of binary groups allowed. How many groups are needed to make the sample exponent larger than two? **Every positive multiple of $L$ suffices.** At the other end, $5000L^3$ groups suffice for a cubic lower bound without a logarithmic loss.
 
 This note develops the two constructions used to prove these statements in Lean. [Proof.md](Proof.md) gives the underlying model, earlier estimates and sample-size conventions. We write $\log$ for the natural logarithm.

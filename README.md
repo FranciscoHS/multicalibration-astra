@@ -8,6 +8,10 @@ How many training examples do we need as we add more groups and ask for smaller 
 
 Write $L=\log_2(1/\varepsilon)$. Under the common-sample-size convention, the exponent is two for $M=o(L)$. For $M=\lfloor cL\rfloor$, every fixed $c>0$ forces an exponent **strictly above two**. For $0<c<1$, the cell upper bound also keeps it strictly below three. The exact exponent in this transition remains open.
 
+At $M=\lfloor L\rfloor$, [a two-stage learner](Critical.md) improves the sample upper bound to $O(\varepsilon^{-3}/L)$. It uses a pilot sample to choose where to refine the forecast grid. A counting argument on the membership patterns limits how many other places can need fine forecasts. Throughout $M=L+o(L)$ the upper bound is $o(\varepsilon^{-3})$, with a saving that depends on the distance from $L$.
+
+[Comparison codes](Comparison.md) explains the finite reduction behind the exponent question and the Fibonacci obstruction for parity encodings in message order.
+
 For $M/L\to\infty$ the lower limit of the sample exponent is at least three. For $M\ge5000L^3$ and $0<\varepsilon\le2^{-32}$ the lower bound matches the additive upper bound up to absolute constants, giving
 
 $$
@@ -45,6 +49,11 @@ All names below are in the `MC` namespace. The proofs give explicit finite inequ
 
 | Result | Theorem | Supporting arguments |
 | --- | --- | --- |
+| Crossover upper bound | [Critical.criticalPopulation](CriticalRate.lean) | [Grid](CriticalGrid.lean), [pilot](CriticalPilot.lean), [packing and minimax](Critical.lean), [expert game](CriticalGame.lean), [two-stage learner](CriticalBound.lean) |
+| Wider window | [Critical.windowChoice](CriticalWindow.lean) | [Scaled parameters](CriticalRate.lean) |
+| Comparison codes | [Critical.criticalDichotomy](CriticalTransfer.lean) | [Extraction](CriticalCode.lean), [lower bound](CriticalLower.lean) |
+| Parity obstruction | [Parity.parityBarrier and Parity.spectralBarrier](CriticalParity.lean) | Conditional means and Fibonacci growth |
+| Nonlinear encodings | [Parity.localityBarrier](CriticalLocal.lean) | [Pair averaging and random pairs](CriticalPairs.lean) |
 | Logarithmic group budgets | [Threshold.powerLaw and Threshold.logarithmic](Transition.lean) | [Exact threshold digits](Threshold.lean) |
 | Sharp additive lower bound | [Reciprocal.sharp](Sharp.lean) | [Sine scores](Waves.lean), [correction](Reciprocal.lean), [clipped loss](Clipped.lean) |
 | Intermediate budgets | [Reciprocal.intermediate](Transition.lean) | [Reciprocal.tradeoff](Sharp.lean) |

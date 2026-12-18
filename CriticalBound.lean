@@ -1,4 +1,4 @@
-import CriticalGame
+import CriticalCode
 noncomputable section
 namespace MC.Critical
 open Finset Real
@@ -25,7 +25,7 @@ structure Budget (N D t n : ℕ) (h H r L η ε : ℝ) : Prop where
   target : 3*r+12*η ≤ ε
   flips : t ≤ N/2
   scale : 4*(t:ℝ)/N * h ≤ r
-  limit : h * (2:ℝ)^N * L ≤ r * ((N/2).choose t : ℝ)
+  limit : h * (2:ℝ)^N * L ≤ r * ((N/2).choose t : ℝ) ∨ ¬ largeCode N h r L
   pilot : (D:ℝ)*(2/(n*H))+H^3 ≤ r*(1/6)
   train : 2*(6*N+(1/h+2+(14*H/r+2)/L)) ≤ n*η^2
 
@@ -66,8 +66,8 @@ lemma onGrid {V : Type} [Fintype V] [Nonempty V] (b : Budget N D t n h H r L η 
     b.margin.le b.density.le (marginal w)
     (fun g => sum_nonneg fun e _ => w.pos e)
     ((sum_fiberwise univ (fun e : Test G V => e.1) w.p).trans w.total)
-    N t ng b.dim b.scale b.limit b.flips x (score w)
-    (scoreLipschitz w) (fun k z => bounded _ _ (coeffBound z k))
+    N t ng b.dim b.scale b.flips x (score w)
+    (scoreLipschitz w) (fun k z => bounded _ _ (coeffBound z k)) (b.limit.imp_right fun hno s z hz hb => le_of_not_gt fun hbig => hno (codeOfHard P a v h H r L mesh b.radius b.width b.margin N ng x w s z hz hb hbig))
   choose resp safe using sol
   let hb := payBound c y x v hy hv
   let g := centered (pay c y x v) resp hb
