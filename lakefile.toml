@@ -4,7 +4,7 @@ defaultTargets = [
   "Lower", "Common", "Large", "Fixed", "Menus", "Staircase", "Digits",
   "Concatenate", "Rates", "Threshold", "Waves", "Clipped", "Reciprocal",
   "Sharp", "Transition", "Critical", "CriticalGrid", "CriticalPilot", "CriticalGame", "CriticalBound", "CriticalRate",
-  "CriticalCode", "CriticalLower", "CriticalParity", "CriticalWindow", "CriticalTransfer", "CriticalPairs", "CriticalLocal"
+  "CriticalCode", "CriticalLower", "CriticalParity", "CriticalWindow", "CriticalTransfer", "CriticalPairs", "CriticalLocal", "Bellman", "Renewal", "Leaves", "Adaptive", "AdaptiveLower"
 ]
 
 [[require]]
@@ -110,3 +110,18 @@ name = "CriticalPairs"
 
 [[lean_lib]]
 name = "CriticalLocal"
+
+[[lean_lib]]
+name = "Bellman"
+
+[[lean_lib]]
+name = "Renewal"
+
+[[lean_lib]]
+name = "Leaves"
+
+[[lean_lib]]
+name = "Adaptive"
+
+[[lean_lib]]
+name = "AdaptiveLower"

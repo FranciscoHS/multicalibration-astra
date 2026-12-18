@@ -1,3 +1,4 @@
+import AdaptiveLower
 import CriticalLocal
 import CriticalPairs
 import CriticalTransfer
@@ -54,3 +55,10 @@ import Rates
 #print axioms MC.Parity.randomPruning
 #print axioms MC.Parity.randomRedundancy
 #print axioms MC.Parity.localityBarrier
+
+#print axioms MC.Renewal.checkRate
+#print axioms MC.Renewal.growth
+#print axioms MC.Renewal.Tree.select
+#print axioms MC.Renewal.Tree.spacing
+#print axioms MC.Renewal.Tree.adaptiveLower
+#print axioms MC.Renewal.Tree.slope

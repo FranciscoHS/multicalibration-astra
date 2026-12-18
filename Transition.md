@@ -18,7 +18,7 @@ $$
 \ \le\ \alpha_-\ \le\ \alpha_+\ \le\ \min(2+c,3).
 $$
 
-For example, $q=10$ yields $\alpha_-\ge 2+0.14688c$ throughout $0<c\le1$. In particular, when $0<c<1$ every subsequential exponent lies strictly between two and three. The limit's existence and exact value are open here.
+For example, $q=10$ yields $\alpha_-\ge 2+0.14688c$ throughout $0<c\le1$. The [adaptive construction](Adaptive.md) strengthens this to $\alpha_->2+0.18697c$ on that interval. In particular, when $0<c<1$ every subsequential exponent lies strictly between two and three. The limit's existence and exact value are open here.
 
 For $0<\varepsilon\le2^{-32}$ and $M\ge5000L^3$, [MC.Reciprocal.sharp](Sharp.lean) gives
 
