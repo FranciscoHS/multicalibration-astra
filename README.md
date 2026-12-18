@@ -4,19 +4,19 @@ Imagine a weather forecast that says “70% chance of rain.” Across days with 
 
 How many training examples do we need as we add more groups and ask for smaller errors? Collina, Lu, Noarov and Roth ask this in [§5 of *The Sample Complexity of Multicalibration*](https://arxiv.org/abs/2604.21923). The question also connects to [systematic human error in AI oversight](https://resolution.org/post/obstacles-to-scalable-oversight#systematic-human-error), where mistakes can cluster across related questions.
 
-## Main claim
+## The logarithmic transition
 
-For $M$ groups and target error $ε$, the Lean proof gives a sample bound of
+Write $L=\log_2(1/\varepsilon)$. Under the common-sample-size convention, the exponent is two for $M=o(L)$. For $M=\lfloor cL\rfloor$, every fixed $c>0$ forces an exponent **strictly above two**. For $0<c<1$, the cell upper bound also keeps it strictly below three. The exact exponent in this transition remains open.
+
+For $M/L\to\infty$ the lower limit of the sample exponent is at least three. For $M\ge5000L^3$ and $0<\varepsilon\le2^{-32}$ the lower bound matches the additive upper bound up to absolute constants, giving
 
 $$
-O\left(\frac{1}{ε^3}+\frac{\log(2M)}{ε^2}\right).
+\Theta\left(\varepsilon^{-3}+\varepsilon^{-2}\log M\right).
 $$
 
-The key idea is to test every way of assigning a plus or minus sign to the errors at different forecast values. Counting these tests makes the cost of checking more groups additive. For a wide range of group counts, the leading term stays the same.
+[Transition.md](Transition.md) explains the checked inequalities and why the reciprocal-distance score removes the logarithmic loss. [Proof.md](Proof.md) develops the baseline comparisons, estimates and sample-size conventions. The lower bounds allow the successful sample size to depend on the distribution.
 
-This is a research draft for review. The exact rate when the group count is proportional to $\log(1/ε)$ remains open here.
-
-For a lower bound, a single randomly chosen bit position per comparison trial suffices. Writing $L=\log_2(1/ε)$, the resulting construction uses at most $4096L^3+1$ groups and forces at least $10^{-14}/(Lε)^3$ samples when $0<ε≤1/11000000000$. [Proof.md](Proof.md) explains the construction, other regimes, and the two sample-size conventions.
+The additive upper rate follows from [Noarov and Roth, Theorem 3.1](https://arxiv.org/pdf/2606.20557#page=12) with unrestricted interval hints. [Collina, Lu, Noarov and Roth](https://arxiv.org/pdf/2601.05245) obtained cubic-logarithmic group counts in the online setting using Walsh functions. The constructions here address the batch setting. Priority has not been established.
 
 ## Check the Lean code
 
@@ -32,7 +32,7 @@ If macOS rejects the native cache executable with a `__DATA_CONST` error, run th
 
 ```sh
 MATHLIB_NO_CACHE_ON_UPDATE=1 lake update
-lake env lean --run .lake/packages/mathlib/Cache/Main.lean get Mathlib.MeasureTheory.Integral.Bochner.Basic Mathlib.Order.PiLex Mathlib.Analysis.SpecialFunctions.Log.Basic Mathlib.Tactic.Linarith Mathlib.Tactic.FieldSimp Mathlib.Tactic.Positivity Mathlib.Tactic.Ring Mathlib.Data.Fintype.Pi Mathlib.Data.Fintype.BigOperators
+lake env lean --run .lake/packages/mathlib/Cache/Main.lean get Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds Mathlib.MeasureTheory.Integral.Bochner.Basic Mathlib.Order.PiLex Mathlib.Analysis.SpecialFunctions.Log.Basic Mathlib.Tactic.Linarith Mathlib.Tactic.FieldSimp Mathlib.Tactic.Positivity Mathlib.Tactic.Ring Mathlib.Data.Fintype.Pi Mathlib.Data.Fintype.BigOperators
 lake build
 lake env lean Audit.lean
 ```
@@ -45,6 +45,9 @@ All names below are in the `MC` namespace. The proofs give explicit finite inequ
 
 | Result | Theorem | Supporting arguments |
 | --- | --- | --- |
+| Logarithmic group budgets | [Threshold.powerLaw and Threshold.logarithmic](Transition.lean) | [Exact threshold digits](Threshold.lean) |
+| Sharp additive lower bound | [Reciprocal.sharp](Sharp.lean) | [Sine scores](Waves.lean), [correction](Reciprocal.lean), [clipped loss](Clipped.lean) |
+| Intermediate budgets | [Reciprocal.intermediate](Transition.lean) | [Reciprocal.tradeoff](Sharp.lean) |
 | Additive sample bound | [populationBound](Population.lean) | [Grid response, expert weights, concentration and the mixture](Multicalibration.lean) |
 | Membership cells | [populationCells](Population.lean) | [Variance and empty cells](Cells.lean), [signed tests and ECE](Equivalence.lean) |
 | Fixed group count | [Fixed.fixedUpper](Menus.lean), [Fixed.fixedLower](Fixed.lean) | [Likelihood transfer and prefix counting](Lower.lean) |

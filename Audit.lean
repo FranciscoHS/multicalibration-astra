@@ -1,3 +1,4 @@
+import Transition
 import Calibration
 import Common
 import Equivalence
@@ -17,3 +18,11 @@ import Rates
 #print axioms MC.Digit.lower
 #print axioms MC.Digit.cubic
 #print axioms MC.Digit.growing
+#print axioms MC.Threshold.transition
+#print axioms MC.Threshold.logarithmic
+#print axioms MC.Threshold.powerLaw
+#print axioms MC.Waves.margin
+#print axioms MC.Reciprocal.tradeoff
+#print axioms MC.Reciprocal.intermediate
+#print axioms MC.Reciprocal.cubic
+#print axioms MC.Reciprocal.sharp

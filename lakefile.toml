@@ -2,7 +2,8 @@ name = "multicalibration"
 defaultTargets = [
   "Calibration", "Multicalibration", "Cells", "Population", "Equivalence",
   "Lower", "Common", "Large", "Fixed", "Menus", "Staircase", "Digits",
-  "Concatenate", "Rates"
+  "Concatenate", "Rates", "Threshold", "Waves", "Clipped", "Reciprocal",
+  "Sharp", "Transition"
 ]
 
 [[require]]
@@ -51,3 +52,21 @@ name = "Concatenate"
 
 [[lean_lib]]
 name = "Rates"
+
+[[lean_lib]]
+name = "Threshold"
+
+[[lean_lib]]
+name = "Waves"
+
+[[lean_lib]]
+name = "Clipped"
+
+[[lean_lib]]
+name = "Reciprocal"
+
+[[lean_lib]]
+name = "Sharp"
+
+[[lean_lib]]
+name = "Transition"

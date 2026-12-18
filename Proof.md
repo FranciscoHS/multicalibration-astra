@@ -6,6 +6,8 @@ This note uses Definitions 2, 5 and 6 of Collina, Lu, Noarov and Roth, [The Samp
 
 ## Results
 
+The [transition supplement](Transition.md) strengthens the digit estimates of §§2–3 by controlling only errors large enough to affect decoding.
+
 Write $S(ε,M)$ for minimax sample complexity at success probability 2/3 with at most $M≥1$ binary groups, bounded labels in $[0,1]$, randomized finite-output predictors and unnormalized group mean ECE. Write $L=\log_2(1/ε)$. As $ε→0$,
 
 $$
@@ -15,12 +17,16 @@ $$
 In particular the factor multiplying $ε^{-3}$ can be constant throughout the subpolynomial growing-group regime asked about in §5. This does **not** make $S$ independent of $M$ uniformly over all budgets.
 
 * For $M/L→∞$, the lower bound is $ε^{-3+o(1)}$. Thus for $M/L→∞$ and $\log M=O(1/ε)$, the exponent is exactly 3 in the limit.
+* For $M=\lfloor cL\rfloor$ with fixed $c>0$, the lower exponent is strictly above two. Its exact value is open.
+* For $M≥5000L^3$ the sharp rate is $Θ(ε^{-3}+ε^{-2}\log M)$.
 * For $M≥4096L^3+1$ the lower bound improves to $10^{-14} ε^{-3}/L^3$ for all sufficiently small $ε$.
 * If $\log M≥1/ε$, the rate is $Θ(ε^{-2}\log M)$.
 * For fixed $M$, §5 gives the exact exponent $2(2^M-1)/(2^M+1)$ under the literal Definition 6, versus 2 under the usual common-size convention.
 * For diverging $M=o(L)$ the exponent is 2 by the cell upper bound and the packing argument in §4. The transition at $M=Θ(L)$ is unresolved.
 
 ## 1. Additive group cost
+
+This upper rate also follows from [Noarov and Roth, Theorem 3.1](https://arxiv.org/pdf/2606.20557#page=12) with the full interval as the hint.
 
 For a predictor $Q$, let
 $$
