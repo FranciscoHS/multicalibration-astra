@@ -24,6 +24,10 @@ $$
 
 Larger $T$ already satisfies this bound since $R^4<12$. Taking logarithms gives $\alpha_-\ge 2+c\log_2 R$. For larger group budgets use any smaller fixed $c$ in the permitted range. This reasoning also applies under the per-instance convention explained in [Transition.md](Transition.md).
 
+### Which learners does this cover?
+
+The lower bound uses a finite context space with uniform mass and Bernoulli labels. Any learner that works for all distributions must handle this subclass. The [Lean model](Lower.lean#L224-L247) allows an independent random seed and a finite forecast distribution after seeing the sample. It sums calibration errors by output index. To represent the usual error by forecast value, merge equal numerical predictions into a single index by summing their probabilities at each context. This preserves the distribution of issued forecasts and makes the indexed error exactly the usual one. The reduction to this subclass and this choice of representation are mathematical steps outside the Lean theorem.
+
 ## Comparing paths
 
 A node spends $d$ bits, with $d=4$ or $5$, and offers digits $0,\ldots,d$. The digit $k$ sets bit $u_j$ to $\mathbf1\{k\le j\}$ for $0\le j<d$. The branches may choose different block lengths later. Leaves are ordered by digit sequences.
