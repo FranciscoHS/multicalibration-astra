@@ -15,7 +15,7 @@ $$
 In particular the factor multiplying $ε^{-3}$ can be constant throughout the subpolynomial growing-group regime asked about in §5. This does **not** make $S$ independent of $M$ uniformly over all budgets.
 
 * For $M/L→∞$, the lower bound is $ε^{-3+o(1)}$. Thus for $M/L→∞$ and $\log M=O(1/ε)$, the exponent is exactly 3 in the limit.
-* For $M≥C L^3\log(2L)$ the lower bound improves to $c ε^{-3}/L^6$.
+* For $M≥4096L^3+1$ the lower bound improves to $10^{-14} ε^{-3}/L^3$ for all sufficiently small $ε$.
 * If $\log M≥1/ε$, the rate is $Θ(ε^{-2}\log M)$.
 * For fixed $M$, §5 gives the exact exponent $2(2^M-1)/(2^M+1)$ under the literal Definition 6, versus 2 under the usual common-size convention.
 * For diverging $M=o(L)$ the exponent is 2 by the cell upper bound and the packing argument in §4. The transition at $M=Θ(L)$ is unresolved.
@@ -55,48 +55,91 @@ Indeed the centered increments have conditional range of length at most 2. Retur
 
 The exponential expert set is optional. For each group the unnormalized weight factors over grid coordinates as $\prod_v\exp(η s(v) H_{g,v})$, where $H$ is its cumulative bucket bias sum. Its total is $\prod_v 2\cosh(η H_{g,v})$ and its conditional mean sign at $v$ is $\tanh(η H_{g,v})$. This gives polynomial arithmetic cost.
 
-For the other upper bound, predict empirical means on the at most $2^M$ membership cells, using zero on empty cells. ECE is bounded by population-weighted absolute cell error. For mass $p>0$ and count $J$ the conditional expected absolute error is at most $1/\sqrt{J+1}$ by variance for positive counts and boundedness otherwise. Use $\mathbb E[1/(J+1)]≤1/((T+1)p)$ by binomial expansion, Jensen, Cauchy–Schwarz and Markov.
+### Estimates used in Lean
+
+The checked learner uses $η=ε/12$, $K=\lceil 2/ε\rceil$ and a slightly larger sample constant. For $|x|≤1$, $e^x≤1+x+x^2$. The total expert weight after $n$ rounds is therefore at most $N\exp(n(η/K+η^2))$. For each expert the conditional exponential moment of $η(μ_{te}-Z_{te})$ is at most $\exp(4η^2)$ by the same estimate, since $2η≤1$. The expected sum of the corresponding cumulative exponentials is at most $N\exp(4nη^2)$. Markov and the wealth bound give population payoff at most $1/K+6η$ simultaneously when $2\log(3N)≤nη^2$, with failure probability at most $1/3$.
+
+For the other upper bound, predict the empirical label mean in each membership cell, with zero on empty cells. Write $p_i$ for the population mass and $y_i$ for the population label total of a cell, and $P_i,Y_i$ for their empirical versions. The predicted mean $v_i$ satisfies $P_iv_i=Y_i$ even on empty cells. Thus
+$$
+|p_iv_i-y_i|≤|p_i-P_i|+|y_i-Y_i|.
+$$
+The sum of these bounds controls every group ECE, even if predictions coincide. For either statistic, the sum over cells of the variances of the unnormalized sample totals is at most $n$, since each observation contributes in only one cell and lies in $[0,1]$. For $d$ cells, applying $2t|x|≤x^2+t^2$ to the centered totals bounds the expected combined deviation of the normalized statistics by $(n+dt^2)/(nt)$. Take $t=6/ε$ and $nε^2≥36d$, then apply Markov.
+
+Both learners can use just the group membership vector and a fresh Bernoulli bit of mean $Y$ for each example. Conditional expectation preserves all the bucket biases of every fixed predictor. The Lean proof integrates this randomization at each independent draw, so the results also cover arbitrary measurable labels in $[0,1]$.
 
 ## 2. A small family for comparing digits
 
-For every $b≥1$ we construct $O(b^3\log(2b))$ binary functions on $b$-bit digits, including the constant. For each fixed digit $y$, their linear span contains a score $F_y(x)$ zero at equality, of sign $\operatorname{sgn}(x-y)$ otherwise and magnitude between 1 and 2 off the diagonal. Each coefficient admits a bound independent of $y$ with sum $O(b^2)$ over columns. This last uniformity is essential because the maximizing sign may change with the prediction bucket.
+For $b≥1$, order the $b$-bit words lexicographically, most significant bit first. We construct $4096b^3$ binary functions. For every comparison word $y$, a linear combination $F_y(x)$ of those functions is zero at equality, lies in $[1,2]$ for $x<y$ and in $[-2,-1]$ for $x>y$. The sum over columns of the largest absolute coefficient over **all** $y$ is at most $6b$.
 
-Assign independent fair signs $r_p$ to all internal nodes (binary prefixes) of the depth-$b$ tree. Put
-$$
-U_i(x)=\sum_{j=1}^b 1\{x_j=i\}r_{x_{<j}},\qquad
-Z(x,y)=U_1(x)U_0(y)-U_0(x)U_1(y).
-$$
-The expectation is exactly $\operatorname{sgn}(x-y)$ since only the first differing position contributes. The diagonal is identically zero. Also $|Z|≤2b^2$ and $\mathbb E Z^2≤12 b^2$ by Cauchy–Schwarz and the fourth moment bound $3b^2$ for a sum of at most $b$ independent signs. Bernstein's inequality for $R=C b^3$ independent copies gives failure probability at most $2\exp(-cR/b^2)$ for deviation over $1/4$ at each pair. A union bound over $4^b$ pairs proves existence. Multiply their average by $4/3$.
+In one trial, draw a uniform position $I$ and independent fair signs $r_p$ for the prefixes of length $I-1$. Use the same signs for both words and put
 
-Encode each $U_i(x)+b$ by its binary bits. In each copy the coefficient multiplying either $U_i(x)$ is bounded by $4b/(3R)$ in absolute value. Expanding in bits costs at most $O(b)$ in summed coefficient bounds including the offset. Summing over copies proves the claimed envelope.
+$$
+Z(x,y)=r_{x_{<I}}r_{y_{<I}}(y_I-x_I).
+$$
+
+For $x<y$, positions before the first difference give zero. At the first difference the signs are identical and the bit difference is one. At later positions the prefixes differ, so the product has mean zero. Thus $\mathbb E Z(x,y)=1/b$. Also $|Z|≤1$ and $Z(y,x)=-Z(x,y)$ pointwise.
+
+Take $R=1024b^3$ independent trials. There exists a realization such that, simultaneously for every ordered pair,
+$$
+\mathbb E Z-\bar Z≤6η,\qquad η=1/(32b).
+$$
+Indeed, the exponential moment of $η(\mathbb E Z-Z)$ is at most $\exp(4η^2)$ by the quadratic estimate in §1. Summing the product moments over $4^b≤\exp(2Rη^2)$ pairs gives an expected sum at most $\exp(6Rη^2)$. Some realization attains at most that value. Reversing the pair bounds the other tail. Hence $F_y(x)=(3b/2)\bar Z(x,y)$ has the claimed margins.
+
+Each trial uses just four groups. They indicate the four possible values of $(r_{x_{<I}},x_I)$. For the column indexed by $(s,d)$, the coefficient is
+$$
+\frac{3b}{2R}s\,r_{y_{<I}}(y_I-d).
+$$
+Its absolute value never exceeds $3b/(2R)$. Summing over the four columns and all trials gives $6b$. This uniform bound lets different prediction buckets use different comparisons.
 
 ## 3. Concatenation and decoding
 
-Use $d=br$ bits for $m=2^d$ ordered contexts in $r$ consecutive digits. Take separate digit groups, sharing a constant. For comparison with a fixed context $y$, sum digit scores with weights $4^{r-j}$ for $j=1,\ldots,r$ from most to least significant. A first difference with weight $w$ dominates the remaining magnitude $≤2(w-1)/3$, so the signed margin is at least 1. Total group count is at most $C r b^3\log(2b)$ and the summed envelope at most $B=C_0 b^2 4^r$. For any cut between adjacent contexts add the comparisons to both neighbors. This gives margin at least 1 everywhere. For exterior cuts use a signed constant. Enlarge $C_0$ to include this factor of two.
+Use $r$ consecutive digits for $m=2^{br}$ ordered contexts. Give digit $j$ weight $4^{r-j}$ for $1≤j≤r$. A first difference with weight $w$ dominates the remaining magnitude $≤2(w-1)/3$, so the signed margin is at least one. Add a constant group. For a cut with nonempty left side, let $y$ be its last left context. Twice the comparison to $y$ plus one has margin at least one on both sides, including $y$. For an empty left side use the constant $-1$. The group count and coefficient envelope are bounded by
+
+$$
+M_0=4096rb^3+1,\qquad B=1+4b\,4^r.
+$$
 
 Let $X$ be uniform on $1,\ldots,m$ and let $Y$ be Bernoulli with means
 $$
-t_i=1/4+(i-1/2)/(2m)+δθ_i,\qquad θ_i∈\{-1,1\},\quad δ=64B ε≤1/(8m).
+t_i=c_i+δθ_i,\qquad c_i=1/4+(i-1/2)/(2m),\qquad θ_i∈\{-1,1\},
+\qquad δ=64Bε≤1/(8m).
 $$
-The means increase and lie in $[1/4,3/4]$. For each prediction $v$ choose a signed cut score matching the sign of $v-t_i$ wherever nonzero. Its coefficients $c_{vg}$ have $\sum_g\sup_v|c_{vg}|≤B$. Thus
+The means increase and lie in $[1/4,3/4]$. For each prediction $v$ take the cut whose left side consists of the $i$ with $t_i≤v$. Its coefficients satisfy $\sum_g\sup_v |c_{vg}|≤B$. Thus
 $$
 \mathbb E|V-t_X|≤\sum_{v,g}c_{vg} B_{g,v}≤B E(Q).
 $$
-Decode each bit by the majority side of the known center under $Q_i$ with fixed tie rules. A wrong bit costs at least $δ/2$ in conditional expected error. Hence success implies Hamming error at most $m/32$.
 
-Here is a detail about CLNR Definition 6. The first successful sample size may depend on the unknown distribution. Use a code of size $\exp(Ω(m))$ and minimum distance greater than $m/8$ by greedy packing (a Hamming ball of radius $m/8$ has size at most $2^{m h_2(1/8)}$, with $h_2$ binary entropy). Nearest-codeword decoding succeeds on the good event. If every instance has some successful size at most $T$, give the decoder that size as side information along with $T$ samples. Its extra entropy is at most $\log T$. Under a uniform codeword prior the information in the samples is at most $C T δ^2$ by comparison to the product law with all shifts zero, using Bernoulli KL bounded by chi-squared. Independent learner randomness adds no information. Fano therefore gives
+### Counting compatible instances
+
+Write $a_i=\mathbb E[V\mid X=i]$ for a fixed fitted predictor. On every instance where it succeeds, $\sum_i |a_i-t_i|≤mδ/64$. Its success indicator is therefore bounded above by
 $$
-C T δ^2+\log T≥c m
+\prod_i \exp(1/64-|a_i-c_i-δθ_i|/δ).
 $$
-for large $m$. Whenever $m≫L$, this proves $S≥c' m/(B^2 ε^2)$, since the logarithm of the proposed lower bound is $O(L)$. No monotonicity of the learner's success probability was used.
+At least one of the two possible means at each coordinate is distance $δ$ or more from $a_i$. Summing over all bit strings gives at most $[e^{1/64}(1+e^{-1})]^m≤(7/4)^m$ compatible instances. This count also bounds the sum of success probabilities after averaging over an independent training seed.
+
+For clarity, let $H$ be a finite hypothesis set and $C$ an upper bound on this sum for each sample list. Suppose each hypothesis has some successful size $1≤n≤T$. Relative to the unshifted experiment, a one-sample Bernoulli likelihood ratio has second moment at most $\exp(16δ^2)$ since the reference means are in $[1/4,3/4]$. For a success probability $f$ conditional on the observed list, $0≤f≤1$. Cauchy–Schwarz gives $\mathbb E_0 f≥(4/9)\exp(-16Tδ^2)$ at the chosen size. Summing over hypotheses and then bounding by the sum over all $T$ possible sizes yields
+$$
+4|H|≤9TC\exp(16Tδ^2).
+$$
+The Lean proof derives the same transfer inequality by induction on the sample list. The argument permits the successful size to depend on the unknown distribution.
+
+Here $|H|=2^m$ and $C=(7/4)^m$, so
+$$
+m\log(8/7)≤\log 9+\log T+65536T(Bε)^2.
+$$
 
 ### Choosing parameters
 
-Take $b→∞$, $b=o(L)$ and $C L b^2\log(2b)≤M$. This is possible whenever $M/L→∞$. Set
+Let $L=\log_2(1/ε)$. For $0<ε≤1/11000000000$, set $r=1$ and take $b$ maximal with $10000·2^b bε≤1$. Then $16≤b≤L$, $B≤17b$ and $40000·2^b bε≥1$. If $T(bε)^3$ is small, $\log T≤3(b+16)\log 2$, which is absorbed by the left side since $2^b≥128(b+16)$. The checked conclusion for at most $4096L^3+1$ groups is
 $$
-r=\left\lfloor\frac{L-2\log_2 b-C_1}{b+2}\right\rfloor
+1≤10^{14}T(Lε)^3.
 $$
-with sufficiently large absolute $C_1$. Then $mBε≤1/512$, $br=L-o(L)$ and $\log B=o(L)$. Substitution gives the cubic limiting exponent. For the explicit polylogarithmic result set $r=1$, $b=\lfloor L-2\log_2 L-C_1\rfloor$. Then $m=Θ(ε^{-1}/L^2)$ and $B=O(L^2)$.
+
+For the growing-group regime, fix any $b≥16$ and take $r≥1$ maximal with $10000·2^{(b+2)r} bε≤1$. This is possible for all sufficiently small $ε$ at fixed $b$. The checked inequality uses at most $4096b^2L+1$ groups and gives
+$$
+1≤[10^{14}T(2^{b+2}b)^3]^{b+2} ε^{3b}.
+$$
+If $M/L→∞$, every such fixed $b$ eventually fits. The exponents $3b/(b+2)$ approach three. The upper bound supplies the matching limiting exponent when $\log M=O(1/ε)$.
 
 ## 4. Very large budgets and the convention on sample size
 
@@ -104,7 +147,9 @@ Use $M-1$ independent uniform signs $X_j$, groups $(1+X_j)/2$ and the constant. 
 $$
 |\mathbb E[X_k V]-8ε 1\{k=j\}|≤3ε
 $$
-by subtracting the constant bias from twice a group bias. Thus the largest correlation identifies $j$. The same side-information argument, comparing to fair labels, gives $CTε^2+\log T≥c\log(M-1)$, yielding the claimed matching lower bound when $\log M≥1/ε$.
+by subtracting the constant bias from twice a group bias. Thus the largest correlation identifies $j$. The same prefix count, comparing to fair labels, gives $CTε^2+\log T≥c\log(M-1)$, yielding the claimed matching lower bound when $\log M≥1/ε$.
+
+The checked variant uses $M$ signs and just the $M$ coordinate groups. For distinct hidden indices $i,j$, the population label totals in group $i$ differ by $4ε$. A predictor successful for both would put its predicted total within $ε$ of each, which is impossible. The counting bound with $C=1$ gives $\log M≤\log 9+\log T+1024Tε^2$. If $\log M≥1/ε$ and $ε≤1/32$, then $\log M≤4100Tε^2$.
 
 **Correction concerning small budgets.** For the usual common-sample-size definition, one constant group gives $Ω(ε^{-2})$ by testing two Bernoulli means. Under the literal instance-wise infimum of Definition 6 that argument alone is invalid. With one group a learner can even enumerate an $ε$-net of constant predictions via the sample size, giving $O(1/ε)$! For a growing number of groups one can avoid this problem as follows.
 
@@ -122,7 +167,7 @@ Constants here depend on $M$. This result is about the definition, not an implem
 
 Use all $k$ nonzero binary membership patterns as contexts with uniform masses, and the $M$ coordinate groups. Order the patterns $x$ by $w·x/(\mathbf 1·x)$ for a vector $w$ making the ratios distinct. Such a vector exists because normalized patterns are distinct and only finitely many proper hyperplanes are forbidden. Every cut in this order is realized with unit margin by a rescaling of $(w-t\mathbf 1)·x$ for a threshold $t$ strictly in the gap. This includes exterior cuts. Taking the maximum absolute coefficient for each coordinate over the finitely many signed cuts and summing gives a finite constant $B_M$ independent of $ε$.
 
-Choose strictly increasing Bernoulli centers $c_i=1/4+i/(2(k+1))$. Vary each independently in an interval of length $a=1/(4(k+1)\sqrt T)$ about its center. The order never changes. By the cut argument in §3, success forces every predicted conditional mean to be within $kB_M ε$ of its true mean. Pack with mesh $3kB_M ε$ in each interval. Under the unshifted centers the second moment of each likelihood ratio is at most $\exp(C T a^2)$ by the Bernoulli chi-squared formula. The prefix counting argument in §4 therefore gives
+The Lean construction chooses weights in $[1/4,1/2)$ and uses the distinct ratios themselves as centers with a sufficiently small perturbation radius. Equivalently, one can proceed as follows. Choose strictly increasing Bernoulli centers $c_i=1/4+i/(2(k+1))$. Vary each independently in an interval of length $a=1/(4(k+1)\sqrt T)$ about its center. The order never changes. By the cut argument in §3, success forces every predicted conditional mean to be within $kB_M ε$ of its true mean. Pack with mesh $3kB_M ε$ in each interval. Under the unshifted centers the second moment of each likelihood ratio is at most $\exp(C T a^2)$ by the Bernoulli chi-squared formula. The prefix counting argument in §4 therefore gives
 $$
 T≥c_M (a/ε)^k,
 $$
@@ -130,20 +175,33 @@ which rearranges to the claimed exponent. The packing count uses $1+\lfloor a/(3
 
 ### Upper bound
 
-Pad to $M$ groups and use the same $k$ nonzero membership cells in a fixed order. The zero pattern affects no bias. Fix a large integer $T$ to be chosen. Use sample sizes in $[T,2T]$ to index tuples of menus, one menu per cell. A menu is a finite set of candidate predictions. At the indexed size, on each cell predict the menu entry closest to its empirical mean, taking zero for an empty cell's empirical mean.
+The following construction uses a fixed number of codes for every cell, regardless of its mass. Fix an integer $m≥1$, let $k=2^M-1$, $N=(32m)^k$, and put
+$$
+R=3(1+2^M)/\sqrt N.
+$$
+For each nonzero membership cell let $p$ be its population mass and $v∈[0,1]$ its conditional label mean, using zero if the mass vanishes. Encode the pair by
+$$
+h=\lfloor p/R\rfloor,\qquad
+\left(h\bmod 4,\ \lfloor (h+1)vm\rfloor\bmod (8m)\right).
+$$
+There are $32m$ codes per cell. Assign the $N$ possible tuples bijectively to sample sizes $N,\ldots,2N-1$. The tuple of true population codes determines a single size before sampling. The learner reads the tuple from its sample size.
 
-Here is a common list of menus. Include the singleton zero for cells of mass $p≤ε/(2k)$. For every dyadic $q=1,1/2,1/4,\ldots$ down to the last $q>ε/(2k)$, target masses $q/2<p≤q$. Form the uniform grid with $J=\lceil 2kq/ε\rceil$ intervals. Split its points by their integer index modulo
+Let $P$ be the empirical cell mass and $Y'$ the sum of labels in the cell divided by the **total** sample size. Simultaneously for all cells, with probability at least $2/3$,
 $$
-D_q=\left\lceil 8J A_k/\sqrt{Tq}\right\rceil+1
+|P-p|≤R,\qquad |Y'-pv|≤R.
 $$
-and include each nonempty residue class as a separate menu. Here $A_k$ is a sufficiently large constant. There are at most
-$$
-1+\sum_q D_q≤C_k\left(1+\log(1/ε)+1/(ε\sqrt T)\right)
-$$
-menus by geometric summation. Thus $T=\lceil C'_k ε^{-2k/(k+2)}\rceil$ with sufficiently large constant ensures at most $T$ tuples for all sufficiently small $ε$. Assign each tuple a distinct sample size in the indicated interval. This assignment depends only on the accuracy and group budget.
+Indeed, the sum of the expected absolute deviations of the two statistics over all cells is at most $(1+2^M)/\sqrt N$ by the variance estimate in §1. Apply Markov. The learner chooses any $(p',v')$ with $p'≥0$, $0≤v'≤1$, matching code and satisfying the two empirical tolerances. It returns $v'$ on the cell, using zero if no pair exists or on the zero pattern.
 
-For each distribution, select the tuple containing the closest grid point to each non-negligible cell mean at its appropriate scale. This determines **one size before sampling**. The chosen point is within $1/(2J)≤ε/(4kq)$ of the mean. At that size the empirical mean is within $A_k/\sqrt{Tq}$ of the truth on all those cells simultaneously with probability at least 2/3, by the expected absolute error bound in §1, Markov and a union bound. Distinct entries of the selected menu are separated by at least $8A_k/\sqrt{Tq}+1/J$, so the empirical selection returns exactly the desired point. Total mass-weighted absolute error on nonzero cells is at most $ε$, proving success. The learner needs no knowledge of the distribution at any given size. The existential quantifier on the size does all the work.
+On the good event the true pair qualifies. Any two qualifying pairs have $|p-p'|≤2R$, hence their levels differ by at most three. Equality modulo four makes the levels identical. Next,
+$$
+p|v-v'|≤|pv-p'v'|+|p-p'|≤4R.
+$$
+Since $hR≤p$ and $|v-v'|≤1$, we have $(h+1)|v-v'|≤5$. The two integer indices in the second code therefore differ by less than $8m$. They are equal, giving $p|v-v'|≤R/m$ since $p<(h+1)R$. Summing over the $k$ cells bounds every group ECE by $kR/m$.
+
+Choosing $m$ of order $ε^{-2/(k+2)}$ with a sufficiently large constant depending on $M$ gives $kR/m≤ε$. Thus $2N=O_M(ε^{-2k/(k+2)})$. The code assignment is fixed independently of the distribution. Only the existential choice of a successful sample size uses the true population.
 
 ## Scope of verification
 
-The companion [Lean file](Calibration.lean) checks finite sign maximization and counting, existence of a grid crossing, the crossing payoff inequality, and domination of the lower digits in integer units. All other reasoning, including concentration, statistical reductions and asymptotics, is a hand proof. The main open issue is sharp small-budget interpolation, especially $M=Θ(L)$.
+The [theorem index](README.md#lean-theorem-index) links the checked finite inequalities used for each rate. Both upper bounds integrate over arbitrary probability spaces with measurable labels and measurable membership cells. For the lower bounds, Lean constructs finite Bernoulli experiments and permits an independent training seed and a sample-dependent finite output alphabet. Output indices represent distinct prediction values in the application. Positive sample sizes are used throughout.
+
+The limiting statements above are mathematical interpretations of those inequalities. The identification with the paper's definitions, the optional polynomial implementation and its cost, and priority are outside the Lean development. The rate for $M=Θ(L)$ remains open here.

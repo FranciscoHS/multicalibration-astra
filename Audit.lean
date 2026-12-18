@@ -1,0 +1,19 @@
+import Calibration
+import Common
+import Equivalence
+import Menus
+import Rates
+
+-- Run after lake build with lake env lean Audit.lean.
+#print axioms MC.populationBound
+#print axioms MC.populationCells
+#print axioms MC.cellECE
+#print axioms MC.Fixed.fixedUpper
+#print axioms MC.Fixed.fixedLower
+#print axioms MC.commonSize
+#print axioms MC.manyGroups
+#print axioms MC.removeLog
+#print axioms MC.Digit.groupSize
+#print axioms MC.Digit.lower
+#print axioms MC.Digit.cubic
+#print axioms MC.Digit.growing

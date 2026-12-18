@@ -1,0 +1,53 @@
+name = "multicalibration"
+defaultTargets = [
+  "Calibration", "Multicalibration", "Cells", "Population", "Equivalence",
+  "Lower", "Common", "Large", "Fixed", "Menus", "Staircase", "Digits",
+  "Concatenate", "Rates"
+]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4.git"
+rev = "v4.19.0"
+
+[[lean_lib]]
+name = "Calibration"
+
+[[lean_lib]]
+name = "Multicalibration"
+
+[[lean_lib]]
+name = "Cells"
+
+[[lean_lib]]
+name = "Population"
+
+[[lean_lib]]
+name = "Equivalence"
+
+[[lean_lib]]
+name = "Lower"
+
+[[lean_lib]]
+name = "Common"
+
+[[lean_lib]]
+name = "Large"
+
+[[lean_lib]]
+name = "Fixed"
+
+[[lean_lib]]
+name = "Menus"
+
+[[lean_lib]]
+name = "Staircase"
+
+[[lean_lib]]
+name = "Digits"
+
+[[lean_lib]]
+name = "Concatenate"
+
+[[lean_lib]]
+name = "Rates"
