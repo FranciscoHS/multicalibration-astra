@@ -1,3 +1,4 @@
+import CriticalRate
 import Transition
 import Calibration
 import Common
@@ -26,3 +27,12 @@ import Rates
 #print axioms MC.Reciprocal.intermediate
 #print axioms MC.Reciprocal.cubic
 #print axioms MC.Reciprocal.sharp
+#print axioms MC.Critical.packing
+#print axioms MC.Critical.interval
+#print axioms MC.Critical.robust
+#print axioms MC.Critical.makeMesh
+#print axioms MC.Critical.pilot
+#print axioms MC.Critical.learn
+#print axioms MC.Critical.twoStage
+#print axioms MC.Critical.criticalPopulation
+#print axioms MC.Critical.windowPopulation
