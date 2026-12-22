@@ -249,41 +249,83 @@ lemma atBlend (p q : Law A) (a b : ℝ) (ha hb ht) (f : A → ℝ) :
   rw [mul_sum, mul_sum, ← sum_add_distrib, div_eq_mul_inv, sum_mul]
   exact sum_congr rfl fun i _ => by simp only [blend, div_eq_mul_inv]; ring
 
-lemma adjacent (s : Grid K → ℝ) (hl : s 0 < 0) (j : Grid K) (hr : 0 ≤ s j) :
-    ∃ i j : Grid K, j.val = i.val + 1 ∧ s i < 0 ∧ 0 ≤ s j := by
-  obtain ⟨j,hj⟩ := j
+/-- Scan from the right, stopping at the first negative predecessor.
+The counter records comparisons of scores against zero. -/
+def scan (s : Grid K → ℝ) : (j : ℕ) → j ≤ K → Law (Grid K) × ℕ
+  | 0, _ => (point 0, 0)
+  | j+1, h =>
+    let i : Grid K := ⟨j, by omega⟩
+    let r : Grid K := ⟨j+1, by omega⟩
+    if hi : s i < 0 then
+      if hr : 0 ≤ s r then
+        (blend (point i) (point r) _ _ hr (neg_pos.mpr hi).le
+          (add_pos_of_nonneg_of_pos hr (neg_pos.mpr hi)), 2)
+      else (point r, 2)
+    else
+      let q := scan s j (by omega)
+      (q.1,q.2+1)
+
+def respond (s : Grid K → ℝ) : Law (Grid K) × ℕ :=
+  if s (Fin.last K) ≤ 0 then (point (Fin.last K),1)
+  else
+    let q := scan s K le_rfl
+    (q.1,q.2+1)
+
+lemma scanCost (s : Grid K → ℝ) (j : ℕ) (h : j ≤ K) :
+    (scan s j h).2 ≤ j+1 := by
   induction j with
-  | zero => exact False.elim (not_le.mpr hl hr)
+  | zero => simp [scan]
   | succ j ih =>
-    by_cases h : s ⟨j, by omega⟩ < 0
-    · exact ⟨⟨j, by omega⟩, _, rfl, h, hr⟩
-    exact ih (by omega) (le_of_not_gt h)
+    rw [scan]
+    specialize ih (by omega)
+    dsimp only
+    split_ifs <;> simp only <;> omega
+
+theorem responseCost (s : Grid K → ℝ) : (respond s).2 ≤ K+2 := by
+  have := scanCost s K le_rfl
+  unfold respond
+  split <;> dsimp only <;> omega
+
+lemma scanSafe (s : Grid K → ℝ) (W : ℝ) (hw : 0 ≤ W)
+    (lo : ∀ i, -s i ≤ W) (j : ℕ) (h : j ≤ K)
+    (hr : 0 ≤ s ⟨j,by omega⟩) (y : ℝ) (hy : 0 ≤ y) :
+    avg (scan s j h).1 (fun i => s i * (value i - y)) ≤ W * (1 / (K:ℝ)) := by
+  induction j with
+  | zero =>
+    rw [scan,atPoint]
+    exact (mul_nonpos_of_nonneg_of_nonpos hr (by simp [value,hy])).trans (by positivity)
+  | succ j ih =>
+    let i : Grid K := ⟨j, by omega⟩
+    let r : Grid K := ⟨j+1, by omega⟩
+    change 0 ≤ s r at hr
+    by_cases hi : s i < 0
+    · rw [scan]
+      dsimp only
+      rw [dif_pos hi,dif_pos hr,atBlend,atPoint,atPoint,
+        div_le_iff₀ (add_pos_of_nonneg_of_pos hr (neg_pos.mpr hi))]
+      have hv : value r = value i + 1/(K:ℝ) := by simp [value,i,r,add_div]
+      rw [hv]
+      have hh := mul_le_mul_of_nonneg_right
+        (mul_le_mul (le_refl (s r)) (lo i) (neg_pos.mpr hi).le hr)
+        (by positivity : (0:ℝ) ≤ 1/K)
+      nlinarith only [hh, mul_nonneg (mul_nonneg (neg_pos.mpr hi).le hw)
+        (by positivity : (0:ℝ) ≤ 1/K)]
+    rw [scan]
+    dsimp only
+    rw [dif_neg hi]
+    exact ih (by omega) (le_of_not_gt hi)
 
 lemma response (hk : 0 < K) (s : Grid K → ℝ) (W : ℝ) (hw : 0 ≤ W)
-    (lo : ∀ i, -s i ≤ W) :
-    ∃ q : Law (Grid K), ∀ y : ℝ, 0 ≤ y → y ≤ 1 →
-      avg q (fun i => s i * (value i - y)) ≤ W * (1 / (K:ℝ)) := by
-  have ht : 0 ≤ W * (1 / (K:ℝ)) := by positivity
-  by_cases hl : 0 ≤ s 0
-  · refine ⟨point 0, fun y hy _ => ?_⟩
-    rw [atPoint]
-    exact (mul_nonpos_of_nonneg_of_nonpos hl (by simp [value,hy])).trans ht
-  by_cases hr : s (Fin.last K) ≤ 0
-  · refine ⟨point (Fin.last K), fun y _ hy => ?_⟩
+    (lo : ∀ i, -s i ≤ W) (y : ℝ) (hy : 0 ≤ y) (hu : y ≤ 1) :
+    avg (respond s).1 (fun i => s i * (value i - y)) ≤ W * (1 / (K:ℝ)) := by
+  unfold respond
+  split
+  · rename_i hr
     rw [atPoint]
     have hv : value (Fin.last K) = 1 := div_self (by positivity : (K:ℝ) ≠ 0)
-    exact (mul_nonpos_of_nonpos_of_nonneg hr (by rw [hv]; linarith)).trans ht
-  obtain ⟨i,j,hij,hi,hj⟩ := adjacent s (lt_of_not_ge hl) _ (le_of_not_ge hr)
-  have ha := neg_pos.mpr hi
-  have hab := add_pos_of_nonneg_of_pos hj ha
-  refine ⟨blend (point i) (point j) _ _ hj ha.le hab, fun y _ _ => ?_⟩
-  rw [atBlend, atPoint, atPoint, div_le_iff₀ hab]
-  have hv : value j = value i + 1/(K:ℝ) := by
-    simp [value,hij,add_div]
-  rw [hv]
-  have h := mul_le_mul_of_nonneg_right
-    (mul_le_mul (le_refl (s j)) (lo i) ha.le hj) (by positivity : (0:ℝ) ≤ 1/K)
-  nlinarith only [h, mul_nonneg (mul_nonneg ha.le hw) (by positivity : (0:ℝ) ≤ 1/K)]
+    exact (mul_nonpos_of_nonpos_of_nonneg hr (by rw [hv]; linarith)).trans (by positivity)
+  rename_i hr
+  exact scanSafe s W hw lo K le_rfl (lt_of_not_ge hr).le y hy
 
 abbrev Expert (G : Type) (K : ℕ) := G × (Grid K → Bool)
 abbrev Policy (X : Type) (K : ℕ) := X → Law (Grid K)
@@ -313,9 +355,7 @@ open scoped Classical in
 def game (hk : 0 < K) (hy : ∀ a, 0 ≤ y a ∧ y a ≤ 1) :
     Game A (Expert G K) (Policy X K) (1 / (K:ℝ)) where
   z := payoff group x y
-  play w u := if hw : ∀ e, 0 ≤ w e then
-    (response hk (score group w u) _ (sum_nonneg fun e _ => hw e)
-      (scoreBound group w hw u)).choose else point 0
+  play w u := (respond (score group w u)).1
   bound q a e := by
     apply bounded
     intro i
@@ -324,9 +364,8 @@ def game (hk : 0 < K) (hy : ∀ a, 0 ≤ y a ∧ y a ≤ 1) :
     unfold coeff sign
     split_ifs <;> rw [abs_le] <;> constructor <;> linarith
   safe w hw a := by
-    simp only [dif_pos hw]
-    refine le_trans (le_of_eq ?_) ((response hk (score group w (x a)) _
-      (sum_nonneg fun e _ => hw e) (scoreBound group w hw (x a))).choose_spec
+    refine le_trans (le_of_eq ?_) (response hk (score group w (x a)) _
+      (sum_nonneg fun e _ => hw e) (scoreBound group w hw (x a))
       (y a) (hy a).1 (hy a).2)
     simp only [payoff, avg, score, sum_mul, mul_sum]
     rw [sum_comm]

@@ -24,6 +24,12 @@ $$
 
 The additive upper rate follows from [Noarov and Roth, Theorem 3.1](https://arxiv.org/pdf/2606.20557#page=12) with unrestricted interval hints. [Collina, Lu, Noarov and Roth](https://arxiv.org/pdf/2601.05245) obtained cubic-logarithmic group counts in the online setting using Walsh functions. The constructions here address the batch setting. Priority has not been established.
 
+## What Lean checks
+
+One detail changes the answer. Can the number of examples depend on the unknown distribution? [Definition 6](https://arxiv.org/pdf/2604.21923#page=13) allows that choice in its displayed formula. A practitioner who has to choose a sample size in advance needs the common-size guarantee. Lean checks both orders of choice and connects them to the fixed-group bounds.
+
+The additive learner has exponentially many sign patterns. Lean shows how to get exactly the same predictions by keeping one running sum per group and forecast value. The [cost proof](Proof.md#cost-of-the-additive-learner) counts exact arithmetic operations for a specified evaluation order.
+
 ## Check the Lean code
 
 The project pins Lean and mathlib to 4.19.0. With [elan](https://lean-lang.org/install/) installed, run the following from the repository root.
@@ -51,6 +57,8 @@ All names below are in the `MC` namespace. The proofs give explicit finite inequ
 
 | Result | Theorem | Supporting arguments |
 | --- | --- | --- |
+| Definitions 1, 2, 5 and 6 | [Real prediction values, error and sample sizes](Paper.lean) | [Group budgets and integrable biases](Families.lean), [upper bounds](PaperUpper.lean), [lower bounds](PaperLower.lean) |
+| Additive learner cost | [Fast.optimized and Fast.guaranteeFast](Cost.lean) | [Factorization and equality of predictions](Factor.lean), [response scan](Multicalibration.lean) |
 | Adaptive lower bound | [Tree.adaptiveLower and Tree.slope](AdaptiveLower.lean) | [Certificate](Bellman.lean), [growth](Renewal.lean), [leaf counts](Leaves.lean), [comparisons](Adaptive.lean) |
 | Crossover upper bound | [Critical.criticalPopulation](CriticalRate.lean) | [Grid](CriticalGrid.lean), [pilot](CriticalPilot.lean), [packing and minimax](Critical.lean), [expert game](CriticalGame.lean), [two-stage learner](CriticalBound.lean) |
 | Wider window | [Critical.windowChoice](CriticalWindow.lean) | [Scaled parameters](CriticalRate.lean) |
@@ -70,4 +78,4 @@ All names below are in the `MC` namespace. The proofs give explicit finite inequ
 
 For $k=2^M-1$, the fixed-budget theorems bound $T^{k+2} ε^{2k}$ above and below by positive constants depending on $M$. A successful size may depend on the distribution. In the common-size theorem, the same size must work on both instances.
 
-The upper bounds use independent draws from a probability space with measurable membership cells and bounded measurable labels. The lower bounds permit independent training randomness and a finite output alphabet chosen after sampling. Each distinct prediction value corresponds to one output index. The development is noncomputable and does not provide an executable learner. The interpretation of the paper's definitions and the optional runtime optimization remain outside the checked statements.
+The upper bounds use independent draws from a probability space with measurable membership cells and bounded measurable labels. The lower bounds permit independent training randomness and a finite output alphabet chosen after sampling. Each distinct prediction value corresponds to one output index. The [formal model](Proof.md#scope-of-verification) requires measurable predictions and integrable success tests on all histories. The code is noncomputable. The operation bound assumes exact reals and tabulated intermediate results. Finite precision and executable performance remain unverified.

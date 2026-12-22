@@ -45,7 +45,7 @@ Initialize weights at 1. On round $t$, normalize to probabilities $p_e$ and comp
 $$
 A(v)=\sum_e p_e g(x)s(v).
 $$
-If $A(0)≥0$ use 0. Otherwise if $A(1)≤0$ use 1. Otherwise take adjacent grid points $u,u+1/K$ with scores $-a<0,b≥0$. Put probabilities $b/(a+b),a/(a+b)$ on them. Call this rule $Q_t$. For every label the weighted payoff is nonpositive in the endpoint cases and in the crossing case equals
+If $A(1)≤0$ use 1. Otherwise scan left from 1 until the first negative score. If none exists use 0. A negative score gives adjacent grid points $u,u+1/K$ with scores $-a<0,b≥0$. Put probabilities $b/(a+b),a/(a+b)$ on them. Call this rule $Q_t$. For every label the weighted payoff is nonpositive in the endpoint cases and in the crossing case equals
 $$
 \frac{ab}{(a+b)K}≤1/K.
 $$
@@ -61,7 +61,17 @@ T^{-1}\sum_t(μ_{te}-Z_{te})≤\sqrt{2\log(3N)/T}.
 $$
 Indeed the centered increments have conditional range of length at most 2. Return $\bar Q=T^{-1}\sum_t Q_t$ as a mixture, not the mean of the numerical predictions. Its population payoffs are exactly the averages of $μ_{te}$ for each realized history by independence. Take $K=\lceil 2/ε\rceil$, $T=\lceil32\log(3N)/ε^2\rceil$.
 
-The exponential expert set is optional. For each group the unnormalized weight factors over grid coordinates as $\prod_v\exp(η s(v) H_{g,v})$, where $H$ is its cumulative bucket bias sum. Its total is $\prod_v 2\cosh(η H_{g,v})$ and its conditional mean sign at $v$ is $\tanh(η H_{g,v})$. This gives polynomial arithmetic cost.
+The exponential expert set is optional. For each group the unnormalized weight factors over grid coordinates as $\prod_v\exp(η s(v) H_{g,v})$, where $H$ is its cumulative bucket bias sum. Its total is $\prod_v 2\cosh(η H_{g,v})$ and its conditional mean sign at $v$ is $\tanh(η H_{g,v})$. [Factor.lean](Factor.lean) proves both identities by factoring the sum over signs. The resulting unnormalized scores differ from normalized scores by a common positive factor, which cancels in the response. Both Lean learners use the same scan, so even ties give the same answer.
+
+### Cost of the additive learner
+
+Let $d=K+1$. For each of the $d$ scores we recompute every group's product. This costs $M(7d+16)$ operations per score in [Cost.lean](Cost.lean). Tabulate the scores before scanning. The scan uses at most $K+2$ comparisons. Reserving one negation and a dense blend gives a response budget of
+$$
+R=dM(7d+16)+(K+2)+1+5d.
+$$
+For each example we evaluate the current policy twice, once on the example and once at a requested prediction context. Updating the table costs $4Md$ and mixing the new prediction into the running average costs $5d$. For a list of length $n$, `Fast.optimized` proves equality to the enumerated learner at that context and a bound of $n(2R+4Md+5d)$. `Fast.guaranteeFast` transfers the finite sampling guarantee.
+
+This accounting charges one unit for real arithmetic, an exponential evaluation, a membership gate or a score comparison. It treats register reads and supplied constants as free and assumes the previous table and mixture are available at each stage. The bound concerns this arithmetic schedule. It excludes bit complexity, memory management, sampling and the separate two-stage learner.
 
 ### Estimates used in Lean
 
@@ -212,4 +222,12 @@ Choosing $m$ of order $ε^{-2/(k+2)}$ with a sufficiently large constant dependi
 
 The [theorem index](README.md#lean-theorem-index) links the checked finite inequalities used for each rate. Both upper bounds integrate over arbitrary probability spaces with measurable labels and measurable membership cells. For the lower bounds, Lean constructs finite Bernoulli experiments and permits an independent training seed and a sample-dependent finite output alphabet. Output indices represent distinct prediction values in the application. Positive sample sizes are used throughout.
 
-The limiting statements above are mathematical interpretations of those inequalities. The identification with the paper's definitions, the optional polynomial implementation and its cost, and priority are outside the Lean development. The rate for $M=Θ(L)$ remains open here.
+[Paper.lean](Paper.lean) models [CLNR Definitions 1 and 2](https://arxiv.org/pdf/2604.21923#page=12) for mean calibration with binary groups. A trained predictor has one finite set of real values in $[0,1]$ shared across contexts. `encoded` preserves each atom under an injective numbering of those values. The maximum over a nonempty family is at most $ε$ exactly when every group passes. [Families.lean](Families.lean) proves that removing duplicate groups preserves this test and that an undersized family, even an empty one, can be padded with zero groups for $ε≥0$. The padding result concerns the error test. The learner receives indexed groups.
+
+For [Definitions 5 and 6](https://arxiv.org/pdf/2604.21923#page=13), the algorithm sees the raw sample, an independent seed and a fresh Bernoulli bit of mean $y$ for each label $y$. This bit can be generated from the label by private randomness. Sampling uses iterated integrals. We require measurable prediction atoms for every history and seed, integrable seed losses for every history, and integrability at each sampling step. `bias_integrable` verifies that the population biases are well defined. Only membership cells and labels have measurability assumptions on the data source. These choices specify the formal model. Equivalence with every possible product-space formulation is outside the claim.
+
+The two sample complexities take values in the natural numbers with infinity for an empty success set. `literal_iff` allows a different positive size up to the budget for each instance. `common_iff` requires one such size for all instances. `order` compares them. `strict_example` illustrates the distinction on an abstract success predicate.
+
+[PaperUpper.lean](PaperUpper.lean) lifts the fixed-group construction to the literal definition and the additive bound to the common-size definition. [PaperLower.lean](PaperLower.lean) reduces a successful learner on finite binary data to the lower-bound experiment, preserving the sampling law and independent seed. On these instances the extra bit equals the label almost surely. The regression identity is proved for finite Bernoulli experiments. The resulting endpoints are the literal fixed-group lower bound and the common-size lower bound for one group.
+
+The limiting statements above interpret finite inequalities. Priority is a literature question. The exact rate for $M=Θ(L)$ remains open here.

@@ -1,3 +1,9 @@
+import Cost
+import Factor
+import Paper
+import PaperUpper
+import PaperLower
+import Families
 import AdaptiveLower
 import CriticalLocal
 import CriticalPairs
@@ -62,3 +68,41 @@ import Rates
 #print axioms MC.Renewal.Tree.spacing
 #print axioms MC.Renewal.Tree.adaptiveLower
 #print axioms MC.Renewal.Tree.slope
+
+#print axioms MC.response
+#print axioms MC.responseCost
+#print axioms MC.Fast.coordinate_eq
+#print axioms MC.Fast.predict_eq
+#print axioms MC.Fast.mix_eq
+#print axioms MC.Fast.cell_eq
+#print axioms MC.Fast.evaluated
+#print axioms MC.Fast.optimized
+#print axioms MC.Fast.guaranteeFast
+#print axioms MC.Fast.hyperbolic
+#print axioms MC.Fast.partition
+#print axioms MC.Fast.marginal
+#print axioms MC.Fast.score_eq
+#print axioms MC.Fast.invariant
+#print axioms MC.Paper.encoded
+#print axioms MC.Paper.max_iff
+#print axioms MC.Paper.regress
+#print axioms MC.Paper.finite_iff
+#print axioms MC.Paper.literal_iff
+#print axioms MC.Paper.common_iff
+#print axioms MC.Paper.order
+#print axioms MC.Paper.strict_example
+#print axioms MC.Paper.regularDraw
+#print axioms MC.Paper.lifted
+#print axioms MC.Paper.deterministic_iff
+#print axioms MC.Paper.fixed_upper
+#print axioms MC.Paper.grid_iff
+#print axioms MC.Paper.additive_upper
+#print axioms MC.Paper.expectation
+#print axioms MC.Paper.sampling
+#print axioms MC.Paper.transfer
+#print axioms MC.Paper.fixed_lower
+#print axioms MC.Paper.common_lower
+#print axioms MC.Paper.budget
+#print axioms MC.Paper.family_iff
+#print axioms MC.Paper.pad_iff
+#print axioms MC.Paper.bias_integrable
